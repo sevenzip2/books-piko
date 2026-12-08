@@ -24,6 +24,7 @@ Play 북이 업데이트돼 코드 의미가 바뀌면 엉뚱한 곳을 고치�
 - `gmsCoreVendorGroupId` (기본값 `app.revanced`): 사용할 GmsCore의 패키지는 `<vendor>.android.gms`, 계정 타입은 `<vendor>`입니다.
 - `spoofedPackageSignature` (기본값 `38918a453d07199354f8b19af05ec6562ced5788`): GmsCore가 Google OAuth에 보고하는 서명입니다.
   Android 13에서 쓰이는 v3.1 서명자 `bd32424203e0…`를 넣으면 `UNREGISTERED_ON_API_CONSOLE` 오류가 납니다.
+- `microgReCompatibility` (기본값 꺼짐): MicroG RE 7.4 이상을 쓸 때 켭니다. MicroG RE는 Google 공용 키로 서명한 앱의 토큰을 Play 서비스용으로 발급해서, 라이브러리 동기화와 서가가 막힙니다. 이 옵션을 켜면 스푸핑 서명을 대문자로 넣어 이를 피합니다. 설치한 뒤 MicroG RE를 강제 중지하거나 폰을 재부팅하세요. 그 전까지는 예전 서명 값을 기억합니다. ReVanced GmsCore에서는 끄세요.
 
 ### Custom reader font 옵션
 
