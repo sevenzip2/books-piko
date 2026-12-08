@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-08T02:24:28",
-  "description": "## v0.1.17\n\n* GmsCore support: match the add-account method of Play Books 2026.11.13 ([de42c0e](https://github.com/sevenzip2/books-piko/commit/de42c0ea1abe8427e1e1317bd0bb461af6131868))\n",
-  "download_url": "https://github.com/sevenzip2/books-piko/releases/download/v0.1.17/patches-0.1.17.mpp",
-  "version": "0.1.17"
+  "created_at": "2026-12-08T02:31:28",
+  "description": "## v0.1.18\n\n* GmsCore support: MicroG RE compatibility option ([21c9177](https://github.com/sevenzip2/books-piko/commit/21c91777f19631b364f01ad106b0d9e15ac901c4))\n",
+  "download_url": "https://github.com/sevenzip2/books-piko/releases/download/v0.1.18/patches-0.1.18.mpp",
+  "version": "0.1.18"
 }
