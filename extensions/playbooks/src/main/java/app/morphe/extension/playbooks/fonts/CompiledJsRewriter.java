@@ -88,8 +88,11 @@ public final class CompiledJsRewriter {
             + "if(dx<db||dx===db&&(e>=500?x.d>b.d:x.d<b.d))b=x}return b},"
             // Weight the publisher meant for a rule: the matching face of its first known family
             // (requested weight: the rule's, or normal), bold-synthesized if no bold face exists.
+            // "literata" is the override family itself: its own rule (* { font-family: literata })
+            // says nothing about weight and would otherwise reset the stroke on every element.
             + "weight:function(s){var ff=s.fontFamily,e=this.w(s.fontWeight),r=0,fs=null,n=0;"
             + "if(ff){var l=ff.split(\",\");for(var i=0;i<l.length&&!fs&&!n;i++){var x=this.clean(l[i]);"
+            + "if(x.toLowerCase()===\"literata\")continue;"
             + "fs=this.fam[x.toLowerCase()];if(!fs)n=this.wn(x)}}"
             + "if(fs){var q=e||400,p=this.pick(fs,q);r=q>=600&&p.d<600?Math.max(p.a,q):p.a}"
             + "else r=n?Math.max(n,e>=600?e:0):e;"
