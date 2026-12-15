@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-15T04:39:25",
-  "description": "## v0.1.21\n\n* Custom reader font: stop the override rule from clearing the bold stroke ([6cac54e](https://github.com/sevenzip2/books-piko/commit/6cac54ecb340fe4115075f185c81e35477db58af))\n",
-  "download_url": "https://github.com/sevenzip2/books-piko/releases/download/v0.1.21/patches-0.1.21.mpp",
-  "version": "0.1.21"
+  "created_at": "2026-12-15T04:45:16",
+  "description": "## v0.1.22\n\n* Custom reader font: let the bold stroke inherit like font-weight ([0f743d3](https://github.com/sevenzip2/books-piko/commit/0f743d3fe3fb735e780a84076ba86e949e56e307))\n",
+  "download_url": "https://github.com/sevenzip2/books-piko/releases/download/v0.1.22/patches-0.1.22.mpp",
+  "version": "0.1.22"
 }
