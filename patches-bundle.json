@@ -1,6 +1,6 @@
 {
-  "created_at": "2026-12-15T04:45:16",
-  "description": "## v0.1.22\n\n* Custom reader font: let the bold stroke inherit like font-weight ([0f743d3](https://github.com/sevenzip2/books-piko/commit/0f743d3fe3fb735e780a84076ba86e949e56e307))\n",
-  "download_url": "https://github.com/sevenzip2/books-piko/releases/download/v0.1.22/patches-0.1.22.mpp",
-  "version": "0.1.22"
+  "created_at": "2026-12-15T04:50:37",
+  "description": "## v0.1.23\n\n* Custom reader font: keep monospace rules out of the engine's family rewrite ([64c77ba](https://github.com/sevenzip2/books-piko/commit/64c77ba1b3aad76004f63d81c8a8f9248a2f8258))\n",
+  "download_url": "https://github.com/sevenzip2/books-piko/releases/download/v0.1.23/patches-0.1.23.mpp",
+  "version": "0.1.23"
 }
