@@ -156,6 +156,9 @@ EPUB 리플로우 본문은 **WebView**가 그립니다.
        처음 구현은 글꼴당 굵기를 하나만 기억해서, 나중에 나온 Bold가 덮어쓰는 바람에 본문 전체가 굵게 칠해졌습니다.
      - 진단: 이 과정에서 책이 쓰는 `@font-face`와 규칙의 글꼴을 `bridge.logD`로 남깁니다. `adb shell setprop log.tag.BooksJS DEBUG` 후 `adb logcat -s BooksJS`로 볼 수 있습니다.
    - 고정폭 유지를 켜면 주입 규칙의 `*` 선택자를 `*:not(pre):not(code):not(kbd):not(samp):not(tt):not(pre *):not(code *)`로 바꿉니다.
+     엔진은 출판사 규칙의 글꼴 앞에도 literata를 붙입니다(`a.fontFamily&&(b.ca||d)&&(…)`). 그래서 책 CSS가 `pre, code { font-family: "Courier New", monospace }`처럼 코드 글꼴을 지정하면 선택자 예외만으로는 내 글꼴이 나왔습니다(v0.1.22까지).
+     지금은 고정폭 계열(monospace, Courier, Consolas, Menlo, `Mono`/`Code`/`Coding`이 든 이름) 규칙을 이 단계에서 빼고, 글꼴을 `!important`로 바꾸고 끝에 `monospace`를 붙입니다.
+     `!important`는 클래스로 고정폭을 지정한 요소가 주입 규칙을 이기게 하려는 것이고, `monospace`는 엔진이 출판사 `@font-face`를 지우기 때문에 필요합니다.
 
    고칠 문자열을 찾지 못하면(엔진이 바뀐 경우) 그 단계만 건너뜁니다. 이때도 1번의 파일 교체는 동작합니다.
    처리 결과는 logcat 태그 `BooksPiko`로 남습니다(`Reader engine rewritten: …`, `Serving custom font …`).

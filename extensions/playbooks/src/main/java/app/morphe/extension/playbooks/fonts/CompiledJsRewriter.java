@@ -137,6 +137,23 @@ public final class CompiledJsRewriter {
     static final String DEFAULT_BODY_RULE = "body { font-family: literata; }";
     static final String CHOSEN_FONT_RULE_START = "'* { font-family: \"'";
 
+    /**
+     * Engine step that puts the override family first in every publisher rule:
+     * {@code a.fontFamily&&(b.ca||d)&&(} Group 1 is the declaration, groups 2-3 the override field.
+     */
+    private static final Pattern FAMILY_REWRITE = Pattern.compile(
+            "(\\w+)\\.fontFamily&&\\((\\w+)\\.(\\w+)\\|\\|\\w+\\)&&\\(");
+
+    /**
+     * Keeps a publisher rule with a monospace family out of the engine's family rewrite, which
+     * would put the custom font first ("literata", "Courier New", monospace). The family is made
+     * important (so it beats the injected override rule on elements selected by class) and gets a
+     * generic monospace fallback, because the engine deletes the publisher's own @font-face rules.
+     */
+    static final String MONOSPACE_HELPER = "window.__bpm=function(s){var f=s.fontFamily;"
+            + "if(!f||!/\\bmono(space)?\\b|courier|monaco|consolas|menlo|lucida console|\\bcode\\b|coding/i.test(f))return!1;"
+            + "/\\bmonospace\\b/i.test(f)||(f+=\",monospace\");s.setProperty(\"font-family\",f,\"important\");return!0};\n";
+
     static final String MONOSPACE_SAFE_SELECTOR =
             "*:not(pre):not(code):not(kbd):not(samp):not(tt):not(pre *):not(code *)";
 
@@ -253,6 +270,19 @@ public final class CompiledJsRewriter {
         if (config.keepMonospace && rewritten.contains(CHOSEN_FONT_RULE_START)) {
             rewritten = rewritten.replace(CHOSEN_FONT_RULE_START, "'" + MONOSPACE_SAFE_SELECTOR + " { font-family: \"'");
             summary.append(" monospace=kept");
+
+            Matcher familyRewrite = FAMILY_REWRITE.matcher(rewritten);
+            if (familyRewrite.find()) {
+                String declaration = familyRewrite.group(1);
+                String override = familyRewrite.group(2) + "." + familyRewrite.group(3);
+                int start = familyRewrite.start();
+                int insert = start + declaration.length() + ".fontFamily&&".length();
+                rewritten = MONOSPACE_HELPER + rewritten.substring(0, insert)
+                        + "!(" + override + "&&__bpm(" + declaration + "))&&" + rewritten.substring(insert);
+                summary.append(" monospaceRules=kept");
+            } else {
+                summary.append(" monospaceRules=NOT_FOUND");
+            }
         }
 
         // Fallback for engines where the override assignment was not found.
