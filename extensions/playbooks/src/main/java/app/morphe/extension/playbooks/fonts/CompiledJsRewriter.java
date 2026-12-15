@@ -94,21 +94,45 @@ public final class CompiledJsRewriter {
             + "if(ff){var l=ff.split(\",\");for(var i=0;i<l.length&&!fs&&!n;i++){var x=this.clean(l[i]);"
             + "if(x.toLowerCase()===\"literata\")continue;"
             + "fs=this.fam[x.toLowerCase()];if(!fs)n=this.wn(x)}}"
-            + "if(fs){var q=e||400,p=this.pick(fs,q);r=q>=600&&p.d<600?Math.max(p.a,q):p.a}"
-            + "else r=n?Math.max(n,e>=600?e:0):e;"
+            // A requested weight of 600 or more without a bold face is synthesized like 700.
+            + "if(fs){var q=e||400,p=this.pick(fs,q);r=q>=600&&p.d<600?Math.max(p.a,q,700):p.a}"
+            + "else r=n?Math.max(n,e>=600?Math.max(e,700):0):e>=600?Math.max(e,700):e;"
             + "if(ff||e)this.log(\"rule family=\"+(ff||\"-\")+\" weight=\"+(s.fontWeight||\"-\")+\" resolved=\"+(r||\"-\"));return r},"
             // Stroke width that imitates the weight: 0.025em for bold (700), proportional above 400.
-            + "apply:function(s){var r=this.weight(s);if(!r)return;"
-            + "s.setProperty(\"-webkit-text-stroke-width\",r>400?(Math.min(r,900)-400)/300*" + BOLD_STROKE_EM + "+\"em\":\"0\")}};\n";
+            // The rule does not set the stroke itself but one of two inherited variables, and
+            // STROKE_RULE draws the larger one. --bp-w follows font-weight like the browser does:
+            // only rules that declare a weight change it. --bp-f is the weight a font family implies
+            // (a "XxxBold" family); rules naming a family reset it. So a span that only names a
+            // regular family stays bold inside <b> but is normal inside a bold-family element.
+            + "sw:function(r){return r>400?(Math.min(r,900)-400)/300*" + BOLD_STROKE_EM + "+\"em\":\"0px\"},"
+            + "apply:function(s){var pr=s.parentRule;if(pr&&pr.constructor.name===\"CSSFontFaceRule\")return;"
+            + "var r=this.weight(s);if(!r)return;var v=this.sw(r);"
+            + "if(this.w(s.fontWeight)){s.setProperty(\"--bp-w\",v);s.fontFamily&&s.setProperty(\"--bp-f\",\"0px\")}"
+            + "else s.setProperty(\"--bp-f\",v)}};\n";
 
     /** The injected override rule: {@code '* { font-family: "'+a+'" !important; }'} */
     private static final Pattern CHOSEN_FONT_RULE = Pattern.compile("'\\* \\{ font-family: \"'\\+(\\w+)\\+'\"");
 
-    /** Bold by default in the user agent style sheet, or bold inline styles. Zero specificity. */
-    static final String DEFAULT_BOLD_RULE = "* { font-synthesis: style; } "
-            + ":where(b, strong, h1, h2, h3, h4, h5, h6, th, dt, [style*=\"font-weight: bold\" i], "
-            + "[style*=\"font-weight:bold\" i], [style*=\"font-weight: 700\"], [style*=\"font-weight:700\"]) "
-            + "{ -webkit-text-stroke-width: " + BOLD_STROKE_WIDTH + "; } ";
+    /**
+     * Draws the stroke from the variables set by the helpers, and sets the weight variable for
+     * elements bold in the user agent style sheet or by inline styles. Zero specificity, so
+     * publisher rules (and a publisher's own text stroke) win.
+     */
+    static final String DEFAULT_BOLD_RULE = ":where(*) { font-synthesis: style; "
+            + "-webkit-text-stroke-width: max(var(--bp-w, 0px), var(--bp-f, 0px)); } "
+            + ":where(b, strong, h1, h2, h3, h4, h5, h6, th, dt"
+            + inlineWeightSelectors("bold", "bolder", "600", "700", "800", "900") + ") "
+            + "{ --bp-w: " + BOLD_STROKE_WIDTH + "; } "
+            + ":where(" + inlineWeightSelectors("normal", "400").substring(2) + ") { --bp-w: 0px; } ";
+
+    private static String inlineWeightSelectors(String... values) {
+        StringBuilder selectors = new StringBuilder();
+        for (String value : values) {
+            selectors.append(", [style*=\"font-weight: ").append(value).append("\" i]")
+                    .append(", [style*=\"font-weight:").append(value).append("\" i]");
+        }
+        return selectors.toString();
+    }
 
     static final String DEFAULT_BODY_RULE = "body { font-family: literata; }";
     static final String CHOSEN_FONT_RULE_START = "'* { font-family: \"'";
